@@ -1,0 +1,548 @@
+using System;
+using System.Xml.Schema;
+
+namespace 拯救公主
+{
+    internal class Program
+    {
+        static void Main(string[] args)
+        {
+            #region 1 控制台设置
+            int w = 50;
+            int h = 30;
+            Console.CursorVisible = false;
+            Console.SetWindowSize(w, h);
+            Console.SetBufferSize(w, h);
+            #endregion
+            //场景标识符
+            int nowSceneId = 1;
+            //开始界面选项标识符
+            int nowSelId = 1;
+            //结束界面选项标识符
+            bool nowSelEndId = true;
+            //退出开始界面循环标识符
+            bool isQuitWhile = false;
+            //退出结束界面循环标识符
+            bool isQuitEndWhile=false;
+            
+            //游戏结束输出信息
+            string gameOverOutput = "";
+            while (true)
+            {
+                switch (nowSceneId)
+                {
+                    #region 2 开始场景
+                    case 1:
+                        //渲染标题
+                        Console.SetCursorPosition(w / 2 - 4, 8);
+                        Console.ForegroundColor = ConsoleColor.White;
+                        Console.WriteLine("拯救公主");
+
+                        while (true)
+                        {
+                            //对两个选项进行渲染
+                            Console.ForegroundColor = nowSelId == 1 ? ConsoleColor.Red : ConsoleColor.White;
+                            Console.SetCursorPosition(w / 2 - 4, 13);
+                            Console.WriteLine("开始游戏");
+                            Console.ForegroundColor = nowSelId == 0 ? ConsoleColor.Red : ConsoleColor.White;
+                            Console.SetCursorPosition(w / 2 - 4, 16);
+                            Console.WriteLine("退出游戏");
+
+                            //读取玩家输入，通过更改标识符来更换选项颜色
+                            char c = Console.ReadKey(true).KeyChar;
+                            switch (c)
+                            {
+                                case 'w':
+                                case 'W':
+                                    nowSelId++;
+                                    if (nowSelId > 1)
+                                        nowSelId = 1;
+                                    break;
+                                case 'S':
+                                case 's':
+                                    nowSelId--;
+                                    if (nowSelId < 0)
+                                        nowSelId = 0;
+                                    break;
+                                //玩家确定选项
+                                case 'j':
+                                case 'J':
+                                    if (nowSelId == 1)
+                                    {
+                                        nowSceneId = 2;
+                                        isQuitWhile = true;
+                                    }
+
+                                    else
+                                        Environment.Exit(0);
+                                    break;
+                            }
+                            //更改标志，退出开始场景循环，进入下一个场景
+                            if (isQuitWhile == true)
+                            {
+                                Console.Clear();
+                                break;
+                            }
+                        }
+                        break;
+                    #endregion
+                    case 2:
+                        #region 3 不变的红墙
+                        Console.ForegroundColor = ConsoleColor.Red;
+                        //画横着的墙
+                        for (int i = 0; i < w; i += 2)
+                        {
+                            Console.SetCursorPosition(i, 0);
+                            Console.Write("■");
+                            Console.SetCursorPosition(i, h - 1);
+                            Console.Write("■");
+                            Console.SetCursorPosition(i, h - 7);
+                            Console.Write("■");
+                        }
+                        //画竖着的墙
+                        for (int i = 0; i < h; i++)
+                        {
+                            Console.SetCursorPosition(0, i);
+                            Console.Write("■");
+                            Console.SetCursorPosition(w - 2, i);
+                            Console.Write("■");
+                        }
+                        #endregion
+
+                        #region 4 boss 相关
+                        //设置boss位置图标等的变量
+                        int bossX = 24;
+                        int bossY = 17;
+                        int bossHP = 100;
+                        int bossHPMax = bossHP;
+                        int bossAtkMin = 7;
+                        int bossAtkMax = 13;
+                        int bossSkill_1Atk = 15;
+                        string bossSkill_1Name = "疯狂乱抓";
+                        String bossIcon = "■";
+                        ConsoleColor bossColor = ConsoleColor.Green;
+                        #endregion
+
+                        #region 5 玩家属性相关
+                        //玩家基础属性
+                        int playerX = 4;
+                        int playerY = 5;
+                        int playerHP = 100;
+                        int playerMp = 100;
+                        int playerHPMax = playerHP;
+                        int playerMpMax = playerMp;
+                        int playerAtkMin = 8;
+                        int playerAtkMax = 12;
+                        //玩家技能属性
+                        int playerSkill_1AtkMin = 10;
+                        int playerSkill_1AtkMax = 20;
+                        int playerSkill_1Cost = 10;
+                        string playerSkill_1Name = "爆裂火球";
+                        //玩家绘制属性
+                        string playerIcon = "●";
+                        ConsoleColor playerColor = ConsoleColor.Yellow;
+                        char playerInput;
+
+                        //战斗状态和玩家或boss状态标识符
+                        int isFight = 0;
+
+                        //是否成功营救公主标识符
+                        bool winable = false;
+
+                        #endregion
+
+                        #region 9 公主属性相关
+                        //设置公主位置和图标等属性
+                        int prinessX = 24;
+                        int prinessY = 7;
+                        string prinessIcon = "◆";
+                        ConsoleColor prinessColor= ConsoleColor.White;
+                        #endregion
+
+                        
+
+                        while (true)
+                        {
+                            #region 4 boss绘制相关
+                            //绘制boss图标
+                            if (bossHP > 0)
+                            {
+                                Console.SetCursorPosition(bossX, bossY);
+                                Console.ForegroundColor = bossColor;
+                                Console.Write(bossIcon);
+                            }
+                            #endregion
+
+                            #region 5 玩家绘制相关
+                            Console.ForegroundColor = playerColor;
+                            Console.SetCursorPosition(playerX, playerY);
+                            Console.Write(playerIcon);
+                            playerInput = Console.ReadKey(true).KeyChar;
+                            #endregion
+
+                            //随机数对象
+                            Random r = new Random();
+
+                            #region 6 战斗逻辑
+                            //如果在战斗状态
+                            if (isFight == 1 && bossHP>0 && playerHP>0 )
+                            {
+                                switch (playerInput)
+                                {
+                                    case 'J':
+                                    case 'j':
+                                        //清空已输出信息
+                                        Console.SetCursorPosition(3, h-4);
+                                        Console.Write("                                ");
+                                        Console.SetCursorPosition(3, h - 3);
+                                        Console.Write("                                ");
+                                        Console.SetCursorPosition(3, h - 2);
+                                        Console.Write("                                ");
+
+                                        //boss使用技能几率
+                                        int skillOdds = r.Next(0, 10);
+                                        //玩家普攻伤害
+                                        int playerDamage = r.Next(playerAtkMin, playerAtkMax);
+
+                                        //boss使用技能
+                                        if (skillOdds >= 5)
+                                        {
+
+                                            Console.ForegroundColor = ConsoleColor.Yellow;
+                                            Console.SetCursorPosition(3, h - 4);
+                                            Console.Write("你 使用“普攻” boss使用“{0}” ", bossSkill_1Name);
+                                            //玩家和boss生命值衰减
+                                            playerHP -= bossSkill_1Atk;
+                                            bossHP -= playerDamage;
+                                            //如果玩家和boss生命值大于0,输出玩家和boss提示信息
+                                            if (playerHP > 0 && bossHP > 0)
+                                            {
+                                                Console.ForegroundColor = ConsoleColor.Green;
+                                                Console.SetCursorPosition(3, h - 3);
+                                                Console.Write("玩家生命值{0}/{1} 玩家蓝量{2}/{3}", playerHP, playerHPMax, playerMp, playerMpMax);
+                                                Console.SetCursorPosition(3, h - 2);
+                                                Console.Write("boss生命值{0}/{1} ", bossHP, bossHPMax);
+                                            }
+                                            
+                                        }
+
+                                        //boss不使用技能
+                                        else
+                                        {
+                                            int bossDamage = r.Next(bossAtkMin, bossAtkMax);
+                                            Console.SetCursorPosition(3, h - 4);
+                                            Console.Write("你 使用“普攻” boss使用“普攻” ");
+                                            //玩家和boss生命值衰减
+                                            playerHP -= bossDamage;
+                                            bossHP -= playerDamage;
+                                            //如果玩家和boss生命值大于0,输出玩家和boss提示信息
+                                            if (playerHP > 0 && bossHP > 0)
+                                            {
+                                                Console.ForegroundColor = ConsoleColor.Green;
+                                                Console.SetCursorPosition(3, h - 3);
+                                                Console.Write("玩家生命值{0}/{1} 玩家蓝量{2}/{3}", playerHP, playerHPMax, playerMp, playerMpMax);
+                                                Console.SetCursorPosition(3, h - 2);
+                                                Console.Write("boss生命值{0}/{1} ", bossHP, bossHPMax);
+                                            }
+                                            
+                                        }
+                                        if (bossHP <= 0)
+                                            isFight = 2;
+                                        else if (playerHP <= 0)
+                                            isFight = 3;
+                                        break;
+                                    case 'H':
+                                    case 'h':
+                                        //清空已输出信息
+                                        Console.SetCursorPosition(3, h - 4);
+                                        Console.Write("                                ");
+                                        Console.SetCursorPosition(3, h - 3);
+                                        Console.Write("                                 ");
+                                        Console.SetCursorPosition(3, h - 2);
+                                        Console.Write("                                 ");
+                                        //玩家剩余蓝量足够
+                                        if (playerMp >= playerSkill_1Cost)
+                                        {
+                                            //boss使用技能几率
+                                            skillOdds = r.Next(0, 10);
+
+                                            //玩家技能伤害
+                                            playerDamage = r.Next(playerSkill_1AtkMin, playerSkill_1AtkMax);
+
+                                            //boos使用技能
+                                            if (skillOdds >= 5)
+                                            {
+
+                                                Console.ForegroundColor = ConsoleColor.Yellow;
+                                                Console.SetCursorPosition(3, h - 4);
+                                                Console.Write("你 使用“{0}” boss使用“{1}” ", playerSkill_1Name, bossSkill_1Name);
+                                                //玩家和boss生命值衰减
+                                                playerHP -= bossSkill_1Atk;
+                                                bossHP -= playerDamage;
+                                                playerMp -= playerSkill_1Cost;
+                                                //如果玩家和boss生命值大于0,输出玩家和boss提示信息
+                                                if (playerHP > 0 && bossHP > 0)
+                                                {
+                                                    Console.ForegroundColor = ConsoleColor.Green;
+                                                    Console.SetCursorPosition(3, h - 3);
+                                                    Console.Write("玩家生命值{0}/{1} 玩家蓝量{2}/{3}", playerHP, playerHPMax, playerMp, playerMpMax);
+                                                    Console.SetCursorPosition(3, h - 2);
+                                                    Console.Write("boss生命值{0}/{1} ", bossHP, bossHPMax);
+                                                }
+                                                
+                                            }
+                                            else
+                                            {
+                                                int bossDamage = r.Next(bossAtkMin, bossAtkMax);
+                                                Console.SetCursorPosition(3, h - 4);
+                                                Console.Write("你 使用“{0}” boss使用“普攻” ", playerSkill_1Name);
+                                                //玩家和boss生命值衰减
+                                                playerHP -= bossDamage;
+                                                bossHP -= playerDamage;
+                                                playerMp -= playerSkill_1Cost;
+                                                //如果玩家和boss生命值大于0,输出玩家和boss提示信息
+                                                if (playerHP > 0 && bossHP > 0)
+                                                {
+                                                    Console.ForegroundColor = ConsoleColor.Green;
+                                                    Console.SetCursorPosition(3, h - 3);
+                                                    Console.Write("玩家生命值{0}/{1} 玩家蓝量{2}/{3}", playerHP, playerHPMax, playerMp, playerMpMax);
+                                                    Console.SetCursorPosition(3, h - 2);
+                                                    Console.Write("boss生命值{0}/{1} ", bossHP, bossHPMax);
+                                                }
+                                                
+                                            }
+                                        }
+                                        //玩家蓝量不够
+                                        else
+                                        {
+                                            Console.SetCursorPosition(3, h - 3);
+                                            Console.Write("蓝量不足");
+                                        }
+                                        if (bossHP <= 0)
+                                            isFight = 2;
+                                        else if (playerHP <= 0)
+                                            isFight = 3;
+                                        break;
+                                }
+
+                            }
+                            #endregion
+                            if (isFight == 0)
+                            {
+                                
+                                Console.SetCursorPosition(3, h - 3);
+                                Console.Write("                                         ");
+                                //如果玩家已经成功营救公主
+                                if (winable == true)
+                                    break;
+                                #region 7 移动逻辑
+                                switch (playerInput)
+                                {
+
+                                    case 'W':
+                                    case 'w':
+                                        //覆盖原玩家点位的图标
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write("  ");
+                                        playerY--;
+                                        //判断边界
+                                        if (playerY < 1)
+                                            playerY = 1;
+                                        //判断是否和boss或者公主重合
+                                        else if (playerY == bossY && playerX == bossX  && bossHP > 0 || playerX == prinessX && playerY == prinessY && bossHP <= 0)
+                                            playerY++;
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write(playerIcon);
+                                        break;
+                                    case 'A':
+                                    case 'a':
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write("  ");
+                                        playerX -= 2;
+                                        //判断边界
+                                        if (playerX < 2)
+                                            playerX = 2;
+                                        //判断是否和boss或者公主重合
+                                        else if (playerY == bossY && playerX == bossX && bossHP > 0 || playerX == prinessX && playerY == prinessY && bossHP <= 0)
+                                            playerX += 2;
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write(playerIcon);
+                                        break;
+                                    case 'S':
+                                    case 's':
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write("  ");
+                                        playerY++;
+                                        //判断边界
+                                        if (playerY > h - 8)
+                                            playerY = h - 8;
+                                        //判断是否和boss或者公主重合
+                                        else if (playerY == bossY && playerX == bossX  && bossHP > 0 || playerX == prinessX && playerY == prinessY && bossHP <= 0)
+                                            playerY--;
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write(playerIcon);
+                                        break;
+                                    case 'D':
+                                    case 'd':
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write("  ");
+                                        playerX += 2;
+                                        //判断边界
+                                        if (playerX > w - 4)
+                                            playerX = w - 4;
+                                        //判断是否和boss或者公主重合
+                                        else if (playerY == bossY && playerX == bossX  && bossHP > 0 || playerX == prinessX && playerY == prinessY && bossHP<=0)
+                                            playerX -= 2;
+                                        Console.SetCursorPosition(playerX, playerY);
+                                        Console.Write(playerIcon);
+                                        break;
+                                    case 'J':
+                                    case 'j':
+                                        //在boss四周且按下j键,进入战斗状态
+                                        if ((playerX == bossX - 2 && playerY == bossY || playerX == bossX && playerY == bossY - 1
+                                            || playerX == bossX && playerY == bossY + 1 || playerY == bossY && playerX == bossX + 2) && bossHP>0 )
+                                        {
+                                            Console.SetCursorPosition(3, h - 3);
+                                            Console.Write("进入战斗！");
+                                            Console.SetCursorPosition(3, h - 2);
+                                            Console.Write("普攻：J  技能1（爆裂火球）：H");
+                                            isFight = 1;
+                                        }
+
+                                        //在公主四周且按下j键,成功营救公主
+                                        else if (playerX == prinessX - 2 && playerY == prinessY || playerX == prinessX && playerY == prinessY - 1
+                                            || playerX == prinessX && playerY == prinessY + 1 || playerY == prinessY && playerX == prinessX + 2)
+                                        {
+                                            Console.SetCursorPosition(3, h - 4);
+                                            Console.Write("                 ");
+                                            Console.SetCursorPosition (3, h - 4);
+                                            Console.ForegroundColor = ConsoleColor.Yellow;
+                                            Console.Write("成功营救公主,你们结婚了!");
+                                            Console.SetCursorPosition(3, h - 3);
+                                            Console.Write("(按任意键退出)");
+                                            
+                                            nowSceneId = 3;
+                                            winable = true;
+                                        }
+                                       
+                                        break;
+                                }
+                            }
+                            #endregion
+                            #region 8 战胜boss场景逻辑
+                            if (isFight == 2)
+                            {
+                                //清空已输出信息和boss图标
+                                Console.SetCursorPosition(3, h - 4);
+                                Console.Write("                                         ");
+                                Console.SetCursorPosition(3, h - 3);
+                                Console.Write("                                         ");
+                                Console.SetCursorPosition(3, h - 2);
+                                Console.Write("                                         ");
+                                Console.SetCursorPosition(bossX, bossY);
+                                Console.Write("  ");
+
+                                //输出胜利信息
+                                Console.SetCursorPosition(3, h - 4);
+                                Console.Write("战胜boss！请营救公主");
+
+                                //绘制公主图标
+                                Console.SetCursorPosition(prinessX, prinessY);
+                                Console.ForegroundColor = prinessColor;
+                                Console.Write(prinessIcon);
+
+                                //更改玩家状态为移动状态
+                                isFight = 0;
+
+                                //更改游戏结束界面输出信息
+                                gameOverOutput = "好结局：包饺子";
+                            }
+                            #endregion
+                            #region 9 玩家死亡逻辑
+                            if (isFight == 3)
+                            {
+                                //清空已输出信息和boss图标
+                                Console.SetCursorPosition(3, h - 4);
+                                Console.Write("                                         ");
+                                Console.SetCursorPosition(3, h - 3);
+                                Console.Write("                                         ");
+                                Console.SetCursorPosition(3, h - 2);
+                                Console.Write("                                         ");
+                                Console.SetCursorPosition (3, h - 4);
+                                Console.Write("你失败了,公主被抓走了!");
+                                Console.SetCursorPosition(3, h -3);
+                                Console.Write("(按任意键继续)");
+                                Console.ReadKey(true);
+
+                                //更改场景id，进入结束场景
+                                nowSceneId = 3;
+
+                                //更改结束界面显示信息
+                                gameOverOutput = "坏结局：恶龙和公主";
+
+                                break;
+                            }
+                            #endregion
+                        }
+                      break;
+                    case 3:
+                        Console.Clear();
+                        #region 10 结束场景逻辑
+                        //输出上方固定提示信息
+                        Console.SetCursorPosition(w / 2 - 4, 5);
+                        Console.ForegroundColor= ConsoleColor.White;
+                        Console.Write("GameOver");
+                        Console.SetCursorPosition(w / 2 - (gameOverOutput.Length)/2, 7);
+                        Console.Write(gameOverOutput);
+
+                        
+                        while (true)
+                        {
+                            //根据选项标识符对选项颜色进行渲染
+                            Console.SetCursorPosition(w / 2 - 6, 10);
+                            Console.ForegroundColor = nowSelEndId ? ConsoleColor.Red : ConsoleColor.White;
+                            Console.Write("返回开始界面");
+                            Console.SetCursorPosition(w / 2 - 4, 12);
+                            Console.ForegroundColor = !nowSelEndId ? ConsoleColor.Red : ConsoleColor.White;
+                            Console.Write("退出游戏");
+
+                            //对上下键做出反应
+                            char c2 = Console.ReadKey(true).KeyChar;
+                            switch (c2)
+                            {
+                                case 'W':
+                                case 'w':
+                                    nowSelEndId = true;
+                                    break;
+                                case 'S':
+                                case 's':
+                                    nowSelEndId = false;
+                                    break;
+                                case 'j':
+                                case 'J':
+                                    if (nowSelEndId)
+                                    {
+                                        nowSceneId = 1;
+                                        isQuitEndWhile = true;
+                                    }
+                                    else
+                                    {
+                                        Environment.Exit(0);
+                                    }
+                                        break;
+                            }
+                            if (isQuitEndWhile)
+                            {
+                                isQuitWhile = false;
+                                Console.Clear(); 
+                                break;
+                            }
+
+                        }
+                        #endregion
+                        break;
+                }
+            }
+        }
+    }
+}
